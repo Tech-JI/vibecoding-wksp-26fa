@@ -1,14 +1,9 @@
 ---
-title:
-  - Vibe Coding Workshop
-subtitle:
-  - "Agent Development: Models, Tools, Context & Practice"
-author:
-  - Tech GC
-theme:
-  - Copenhagen
-date:
-  - December 2026
+title: Vibe Coding Workshop
+subtitle: "Agent Development: Models, Tools, Context & Practice"
+author: Tech GC
+theme: Copenhagen
+date: December 2026
 colorlinks: true
 linkcolor: .
 urlcolor: blue
@@ -25,6 +20,18 @@ header-includes: |
   \xeCJKDeclareCharClass{Default}{"2018, "2019, "201C, "201D, "00B7, "2014, "2013}
   \usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.symbols}
   \setbeamertemplate{headline}{}
+  \setbeamertemplate{footline}{%
+    \leavevmode%
+    \hbox{%
+      \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm plus1fill,rightskip=.3cm]{author in head/foot}%
+        \usebeamerfont{author in head/foot}\insertshortauthor
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+        \usebeamerfont{title in head/foot}\insertshorttitle\hfill\insertframenumber/\inserttotalframenumber
+      \end{beamercolorbox}%
+    }%
+    \vskip0pt%
+  }
   \definecolor{ink}{HTML}{000000}
   \definecolor{muted}{HTML}{666666}
   \definecolor{theme}{HTML}{3333B2}
@@ -87,7 +94,7 @@ header-includes: |
 
 - Scaffold and preview a website
 - Find bugs and write tests
-- Batch-process data and plot it
+- Write scripts to process data
 - Explain and extend a new repo
 
 \normalsize
@@ -119,9 +126,9 @@ header-includes: |
 
 <!--prettier-ignore-->
 | Part | What it does | Examples |
-| :----------- | :------------------------------------------ | :---------------------------------- |
+| :---------- | :---------------------------------------- | :-------------------------------------- |
 | **Model** | Reads context; outputs text or a tool call | Claude, GPT, DeepSeek |
-| **Harness** | Builds context, runs tools, loops | Claude Code, Codex, DSH |
+| **Harness** | Builds context, runs tools, loops | Claude Code, Codex, DeepSeek Harness (DSH) |
 | **Tools** | Functions offered to the model | Files, shell, Git, web search |
 
 \normalsize
@@ -156,7 +163,7 @@ header-includes: |
 - **Token**: a sub-word chunk (~3/4 of an English word); the unit of pricing and limits
 - **Context**: everything sent in one call: instructions, history, files, tool outputs
 - **Reasoning**: hidden "thinking" tokens before the answer; effort is adjustable
-- **Billing**: input, output & reasoning tokens are priced separately
+- **Billing**: input, cached & output/reasoning tokens have different rates
 :::
 ::: {.column width="34%"}
 \begin{center}
@@ -230,11 +237,11 @@ header-includes: |
 
 <!--prettier-ignore-->
 | Kind | What it is | When to use |
-| :------------- | :------------------------------------------------ | :------------------------------ |
-| **Built-in** | Files, shell, Git | Day one: all you need |
-| **CLI** | Command-line programs: `gh`, `ffmpeg` | Lighter than MCP |
-| **MCP** | A USB-like plug for outside apps | When no CLI exists |
-| **Subagent** | A child agent with its own fresh context | Big, separable subtasks |
+| :--------------- | :-------------------------------------- | :--------------------------------------- |
+| **Built-in** | Read/write files, shell & Git | Day one: all you need |
+| **Scripts** | Python, bash, `gh`, `ffmpeg` | Exact/bulk work (don't guess) |
+| **External** | Browser, APIs & MCP | Live pages & outside services |
+| **Subagent** | Child agent, fresh context | Heavy search or isolated tasks |
 
 \normalsize
 
@@ -274,10 +281,9 @@ header-includes: |
 
 \footnotesize
 
-- **Finite space**: every layer competes for the same window
-- **The harness decides** what to load, in what order, and what to summarize when full
-- **More is not better**: stale or irrelevant context distracts the model
-- **TIP:** One task per session; start a fresh session when you switch tasks
+- **Finite window**: every layer competes for the same token budget
+- **Assembled by the harness**: it decides what to load, in what order, and when to summarize
+- **The agent's entire view**: if a fact isn't in the window (or a file it reads), the model can't see it
 
 \normalsize
 
@@ -302,9 +308,10 @@ header-includes: |
   \node[ans,minimum width=2.2cm] at (6.3,0.0) {Response 1};
   \node[new,minimum width=2.4cm] at (8.6,0.0) {User prompt 2};
 
-  \draw[draw=theme,line width=1.3pt] (0.0,-0.52) -- (5.2,-0.52);
-  \node[font=\sffamily\bfseries\fontsize{9}{11}\selectfont,text=theme] at (2.6,-0.82) {Identical prefix: cache hit};
-  \node[font=\sffamily\fontsize{9}{11}\selectfont,text=muted] at (8.6,-0.82) {only this part is new};
+  \draw[draw=theme,line width=1.3pt] (0.0,-0.52) -- (5.16,-0.52);
+  \node[font=\sffamily\bfseries\fontsize{9}{11}\selectfont,text=theme] at (2.58,-0.82) {Identical prefix: cache hit};
+  \draw[draw=muted!80,line width=1.1pt] (5.24,-0.52) -- (9.8,-0.52);
+  \node[font=\sffamily\fontsize{9}{11}\selectfont,text=muted] at (7.52,-0.82) {new input this turn};
 \end{tikzpicture}
 }%
 \end{figure}
@@ -318,77 +325,27 @@ header-includes: |
 
 \normalsize
 
-## AGENTS.md: the project's house rules
-
-:::::::::::::: {.columns align=center}
-::: {.column width="52%"}
-\scriptsize
-
-```markdown
-# AGENTS.md
-
-Personal blog: Astro + AstroPaper
-
-## Before you start
-- Read docs/decisions.md first
-
-## Rules
-- Run npm run build before "done"
-- One feature per commit; never push
-- Keep new posts as draft: true
-- Don't reformat untouched files
-```
-
-\normalsize
-:::
-::: {.column width="46%"}
-\footnotesize
-
-- Named exactly `AGENTS.md`, in the repo root; added to **every request**
-- **Start small**: pointers, checks & non-obvious traps; grow from real mistakes
-- **Skip** what the agent can see itself (folder layout, basic scripts); details go in `docs/`
-- **A reminder, not a memory**: buried in a long session, it gets ignored; repeated mistakes need a **test**
-- DSH, Codex & Claude Code all read `AGENTS.md`; Claude Code prefers `CLAUDE.md` if both exist
-:::
-::::::::::::::
-
 # Choosing Your Stack
 
-## Selecting a model: Key dimensions
+## Selecting a model: Families & trade-offs
 
-Compare candidate models against **your** workload:
+\footnotesize
 
-\vspace{4pt}
-\small
+- **Commercial APIs**: GPT, Claude, Gemini; strongest, pay per token
+- **Open weights**: DeepSeek, GLM, Kimi, Qwen; cheaper, self-hostable (check license & full vs. distilled)
+- **Pick on 4 axes**: **capability** (tool use, recovery) · **cost** · **latency** · **size** (flagship vs. flash)
 
-<!--prettier-ignore-->
-| Dimension | What to check |
-| :------------ | :---------------------------------------------------- |
-| **Capability** | Tool-call accuracy, instruction following, error recovery |
-| **Cost** | Input, output, cached-input & reasoning token prices |
-| **Latency** | Time to first token, total task time, rate limits |
-| **Deployment** | Cloud API vs. self-hosted open weights |
-
-\normalsize
-\vspace{6pt}
-
-- **TIP:** [OpenRouter Rankings](https://openrouter.ai/rankings) show what people actually use
-
-## Selecting a model: Candidates
-
-\small
-
-- **Commercial APIs**: GPT, Claude, Gemini; usually the strongest, pay per token
-- **Open weights**: DeepSeek, GLM, Kimi, Qwen; cheaper, self-hostable
-  - Check the license, and whether the full model or only a distilled one is released
-- **Sizes**: flagship vs. flash/mini; trade depth for speed and cost
-
-\normalsize
-\vspace{10pt}
+\vspace{8pt}
 
 \begin{center}
-\includegraphics[width=0.9\textwidth]{slides/assets/agent-tutorial/model-brand-icons.png}
+\includegraphics[width=0.88\textwidth]{slides/assets/agent-tutorial/model-brand-icons.png}
 \end{center}
+
+\vspace{4pt}
+
+- **TIP:** [OpenRouter Rankings](https://openrouter.ai/rankings) show real-world usage
+
+\normalsize
 
 ## Selecting a model: Benchmarks by use case
 
@@ -399,11 +356,11 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Use case | Benchmark | Measures |
-| :----------------------- | :---------------------------------- | :---------------------------------- |
+| :------------------------ | :----------------------------------- | :---------------------------------- |
 | **Coding & terminal** | [Terminal-Bench 4.1](https://www.tbench.ai/?version=4.1) | Multi-step terminal tasks |
 | **Scientific research** | [Terminal-Bench-Science](https://www.vals.ai/benchmarks/terminal-bench-science) | Real lab workflows |
 | **CS & AI research** | [FrontierCS 2](https://github.com/FrontierCS/FrontierCS-2) | Beating papers' own code |
-| **Everyday office** | [WorkBuddy Bench](https://github.com/Tencent/workbuddy-bench) (Office) | Exact xlsx/pdf/docx output |
+| **Everyday office** | [WorkBuddy Bench](https://github.com/Tencent/workbuddy-bench) (Office) | Exact xlsx/pdf/docx files |
 | **Overall** | [AA Index v5](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5) · [llm2014](https://llm2014.github.io/llm_benchmark/) | Composite, mostly private |
 
 \normalsize
@@ -411,9 +368,16 @@ Pick the leaderboard that matches your workload:
 ## Selecting a model: Reading benchmarks wisely
 
 \begin{center}
-\includegraphics[width=\textwidth]{slides/assets/agent-tutorial/aa-intelligence-index-2026-12-04.png}
+\makebox[\textwidth][c]{%
+\begin{tikzpicture}
+  \node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[trim=36bp 24bp 650bp 8bp,clip,width=1.06\textwidth]{slides/assets/agent-tutorial/aa-intelligence-index-2026-12-04.png}};
+  \begin{scope}[x={(img.south east)},y={(img.north west)}]
+    \fill[white] (0.980,0) -- (1.002,0) -- (1.002,0.28) -- (0.990,0.28) -- cycle;
+  \end{scope}
+\end{tikzpicture}%
+}
 
-{\tiny AA Intelligence Index v5.0.2, 4 Dec 2026\par}
+{\tiny AA Intelligence Index v5.0.2 (top 22 shown), 4 Dec 2026\par}
 \end{center}
 
 \vspace{-4pt}
@@ -428,7 +392,19 @@ Pick the leaderboard that matches your workload:
 ## Cost vs. intelligence & reasoning effort
 
 \begin{center}
-\includegraphics[width=\textwidth]{slides/assets/agent-tutorial/aa-intelligence-vs-cost-2026-12-04.png}
+\makebox[\textwidth][c]{%
+\begin{tikzpicture}
+  \node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[width=1.06\textwidth]{slides/assets/agent-tutorial/aa-intelligence-vs-cost-2026-12-04.png}};
+  \begin{scope}[x={(img.south east)},y={(img.north west)}]
+    \draw[theme,line width=1.1pt] (0.4427,0.8171) circle (4.5pt);
+    \draw[theme,line width=1.1pt] (0.9714,0.9133) circle (4.5pt);
+    \draw[theme,line width=0.95pt,dashed,-{Stealth[length=2mm,width=1.5mm]}]
+      (0.456,0.848) to[bend left=11]
+      node[pos=0.45,above,yshift=1pt,fill=white,fill opacity=0.9,text opacity=1,inner sep=1.5pt,rounded corners=2pt,font=\sffamily\bfseries\fontsize{6.5}{7.5}\selectfont,text=theme] {+8 pts for $\sim$25$\times$ cost (\$1 $\to$ \$25)}
+      (0.958,0.935);
+  \end{scope}
+\end{tikzpicture}%
+}
 
 {\tiny AA Intelligence Index v5.0.2 vs. cost per task, 4 Dec 2026\par}
 \end{center}
@@ -438,7 +414,7 @@ Pick the leaderboard that matches your workload:
 
 - **Diminishing returns**: ~25× cost (\$1 $\to$ \$25/task) adds only 8 points
 - **Reasoning effort**: more thinking means more tokens, latency & cost
-- **Same model**: Opus 5.5 scores 35 (low) vs. 59 (max) at ~10× the cost
+- **Same model**: Opus 5.5 scores 35 (low) vs. 59 (max, shown) at ~10× cost
 - **TIP:** Default to medium/high; save max for hard, long-horizon tasks
 
 \normalsize
@@ -466,14 +442,14 @@ Pick the leaderboard that matches your workload:
 \vspace{2pt}
 \footnotesize
 
-- **Price $\neq$ bill**: Opus 5.5 is 2× GPT-6.1 Sol per token, about 6× per task\textsuperscript{*}
+- **Price $\neq$ bill**: Opus 5.5 is 2× GPT-6.2 Sol per token, ~10× per task\textsuperscript{*}
 - **Vague prompts multiply turns**: each retry re-sends the whole history
 - **Cache hits are cheap**: Opus 5.5 input is \$0.20/M cached vs. \$4/M fresh
 - **Right the first time**: a strong model can end up the cheapest
 - **TIP:** Compare **\$ per task** on your own work; [mypriors](https://mypriors.com) shows it per model
 
 \begin{flushright}
-\tiny\textcolor{muted}{* Cost per task on the Artificial Analysis Intelligence Index, medium effort, Nov 2026}
+\tiny\textcolor{muted}{* Cost per task on the AA Intelligence Index v5.0.2, max effort, 4 Dec 2026}
 \end{flushright}
 
 \normalsize
@@ -517,7 +493,7 @@ Pick the leaderboard that matches your workload:
 
 - **Quantized**: weaker at multi-step
 - **Cut context**: Qwen 1M $\to$ 262k
-- **Peak hours**: slow, 1--2 requests
+- **Peak hours**: slow, 1--2 concurrent reqs
 - **Fine print**: 5-hour & weekly caps
 :::
 ::: {.column width="51%"}
@@ -561,11 +537,11 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Criterion | Prefer | Watch out for |
-| :----------------- | :------------------------------------- | :---------------------------------- |
-| **Transparency** | Shows every command, edit & error | Hidden commands & edits |
-| **Model fit** | The model's native harness | Mismatched tool-call formats |
+| :------------------- | :---------------------------------------- | :----------------------------------- |
+| **Transparency** | Shows every command & edit | Hidden commands & edits |
+| **Model fit** | The model's native harness | Mismatched tool calls |
 | **Scope** | **File, Shell & Git** first | Token-hungry prompts |
-| **Control** | Open source, auditable permissions | Dozens of plugins on day one |
+| **Control** | Open source, clear permissions | Dozens of day-one plugins |
 
 \normalsize
 \vspace{6pt}
@@ -611,7 +587,7 @@ Pick the leaderboard that matches your workload:
 \vspace{6pt}
 \scriptsize
 
-- **Intel Mac or Linux?** Run `npx @deepseek-ai/dsh web`
+- **Intel Mac or Linux?** Run \mbox{\texttt{npx @deepseek-ai/dsh web}}
 - **Official site only**: look-alike "DSH Desktop" sites exist
 
 \normalsize
@@ -635,10 +611,49 @@ Pick the leaderboard that matches your workload:
 \footnotesize
 
 - **Git is your undo button**: `git commit` before a big task, `git diff` to review, `git restore .` to roll back
-- **Never commit secrets**: keep API keys out of the repo (use `.env` + `.gitignore`)
-- **Approval prompts are not a sandbox**: unattended runs need Docker, a VM, or `bubblewrap`
+- **Never commit secrets**: keep API keys out of Git (`.env` + `.gitignore`)
+- **Untrusted repos & skills**: READMEs, `AGENTS.md`, or plugins can hide prompt injections—skim before running
+- **Approval prompts aren't a sandbox**: unattended runs need Docker, a VM, or `bubblewrap`
 
 \normalsize
+
+## AGENTS.md: the project's house rules
+
+:::::::::::::: {.columns align=center}
+::: {.column width="51%"}
+\footnotesize
+**Example** \textcolor{muted}{(a static site repo)}
+
+\vspace{2pt}
+\scriptsize
+
+```markdown
+# AGENTS.md
+
+Personal blog: Astro + AstroPaper
+
+## Before you start
+- Read docs/decisions.md first
+
+## Rules
+- Run npm run build before "done"
+- Commit each feature; never push
+- Keep new posts as draft: true
+- Don't reformat untouched files
+```
+
+\normalsize
+:::
+::: {.column width="47%"}
+\footnotesize
+
+- Named exactly `AGENTS.md`, in the repo root; added to **every request**
+- **Start small**: pointers, checks & non-obvious traps; grow from real mistakes
+- **Skip** what the agent can see itself (folder layout, basic scripts); details go in `docs/`
+- **A reminder, not a memory**: buried in a long session, it gets ignored; repeated mistakes need a **test**
+- DSH, Codex & Claude Code all read `AGENTS.md`; Claude Code prefers `CLAUDE.md` if both exist
+:::
+::::::::::::::
 
 ## Giving a good task
 
@@ -662,7 +677,7 @@ Pick the leaderboard that matches your workload:
 \footnotesize
 
 - **Not sure what you want yet?** Ask it to *grill you* until the plan is clear
-- **Bigger change?** Ask for a **plan first** and approve it before any edits
+- **Bigger change?** Ask for a **plan** and a simple, maintainable stack first
 
 \vspace{6pt}
 \begin{center}
@@ -723,6 +738,7 @@ Pick the leaderboard that matches your workload:
 }%
 \end{center}
 
+\vspace{3pt}
 \scriptsize
 **Check the check**: put the bug back; it must fail.
 
@@ -730,9 +746,43 @@ Pick the leaderboard that matches your workload:
 :::
 ::::::::::::::
 
-\begin{flushright}
-\tiny\textcolor{muted}{Adapted from the \texttt{prove-it} skill in nagi-studio/skills}
-\end{flushright}
+## When the agent gets stuck
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,
+  badbox/.style={draw=bad!75,fill=bad!6,line width=1.1pt,rounded corners=3pt,minimum width=2.45cm,minimum height=0.82cm,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text=ink},
+  okbox/.style={draw=theme,fill=workfill,line width=1.2pt,rounded corners=3pt,minimum width=2.45cm,minimum height=0.82cm,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text=ink},
+  rowlbl/.style={anchor=west,font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont},
+  bflow/.style={draw=bad!75,line width=1.1pt,-{Stealth[length=2mm,width=1.5mm]}},
+  tflow/.style={draw=theme,line width=1.2pt,-{Stealth[length=2mm,width=1.5mm]}}]
+  % Row 1: Retry spiral
+  \node[rowlbl,text=bad] at (-0.1,1.65) {Retry spiral};
+  \node[badbox] (b1) at (1.15,0.95) {``Try again''\\{\fontsize{8}{9.5}\selectfont dirty context}};
+  \node[badbox] (b2) at (4.45,0.95) {Fixes A,\\breaks B};
+  \node[badbox] (b3) at (7.75,0.95) {Hacks around\\the test};
+  \node[badbox,fill=bad!14] (b4) at (11.05,0.95) {\textbf{Worse mess}\\[-1pt]{\fontsize{8}{9.5}\selectfont wasted tokens}};
+  \draw[bflow] (b1) -- (b2); \draw[bflow] (b2) -- (b3); \draw[bflow] (b3) -- (b4);
+  % Row 2: Clean reset
+  \node[rowlbl,text=theme] at (-0.1,-0.15) {Clean reset};
+  \node[okbox] (g1) at (1.15,-0.85) {\textbf{Stop} after\\2--3 tries};
+  \node[okbox] (g2) at (4.45,-0.85) {Roll back\\{\fontsize{8}{9.5}\selectfont\texttt{git restore .}}};
+  \node[okbox] (g3) at (7.75,-0.85) {Fresh chat +\\full error log};
+  \node[okbox,fill=theme!18] (g4) at (11.05,-0.85) {\textbf{Diagnose},\\then fix};
+  \draw[tflow] (g1) -- (g2); \draw[tflow] (g2) -- (g3); \draw[tflow] (g3) -- (g4);
+\end{tikzpicture}
+}%
+\end{center}
+
+\vspace{4pt}
+\footnotesize
+
+- **2--3 strikes, stop**: don't keep poking a broken chat; roll back with \mbox{\texttt{git restore .}}
+- **Feed the real error**: paste the full traceback, command & expected output---not *"it broke"*
+- **Diagnose before editing**: ask *"explain the root cause first; no edits yet"* (or try a stronger model)
+- **Code over chat**: for math, parsing, or bulk files, have it write & run a script instead of guessing
+
+\normalsize
 
 ## From `localhost` to a real URL
 
@@ -824,10 +874,10 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Move | Target | Do this |
-| :----------- | :-------------------------------- | :-------------------------------------------- |
+| :------------ | :-------------------------------- | :------------------------------------------------- |
 | **Clean** | Dead code, stale drafts | Delete; one place per rule |
-| **Delegate** | Reading 30 files or 50 pages | Subagent returns one page |
-| **Cap files** | 3,000-line files | Commit hook: max 5k tokens (~20\ KB) |
+| **Delegate** | Reading 30+ files or docs | Subagent returns one page |
+| **Cap files** | 3,000-line files | Hook: max 5k tokens (~20\ KB) |
 | **Slim** | `AGENTS.md`, MCPs, skills | Under 100 lines; enable per project |
 | **Reset** | Long chats | `/compact` or `/clear`; read `git log` |
 
@@ -837,13 +887,13 @@ Pick the leaderboard that matches your workload:
 \footnotesize
 
 - **Search before writing**: have the agent find the existing code first
-- **Block, don't remind**: a hook or lint beats a line in `AGENTS.md`
+- **One task, one session**: switch topics? Start fresh; leave old diffs behind
 - **Best memory**: current files + clear commits; memory plugins go stale
 
 \normalsize
 
 \begin{flushright}
-\tiny\textcolor{muted}{File-size hook after Matt Pocock (skips lockfiles \& generated code) · full checklist: the \texttt{tidy} skill}
+\tiny\textcolor{muted}{File-size hook after Matt Pocock (skips lockfiles \& generated code)}
 \end{flushright}
 
 ## Skills, MCP, hooks & plugins: know before you install
@@ -855,8 +905,8 @@ Pick the leaderboard that matches your workload:
   ext/.style={draw=theme,line width=1.2pt,rounded corners=3pt,minimum width=2.55cm,minimum height=1.75cm,text width=2.4cm,align=center,font=\sffamily\fontsize{9}{11}\selectfont,text=ink,execute at begin node={\hyphenpenalty=10000\relax}},
   flow/.style={draw=muted!85,line width=1.2pt,-{Stealth[length=2.4mm,width=1.8mm]}}]
   \node[ext,fill=theme!24] (r) at (0,0) {{\fontsize{11}{13}\selectfont\bfseries\ttfamily AGENTS.md}\\[2pt]House rules\\[2pt]\textcolor{muted}{full text,\\every request}};
-  \node[ext,fill=theme!15] (s) at (2.75,0) {{\fontsize{11}{13}\selectfont\bfseries Skill}\\[2pt]Recipe + scripts\\[2pt]\textcolor{muted}{blurb only;\\body when used}};
-  \node[ext,fill=theme!9] (m) at (5.5,0) {{\fontsize{11}{13}\selectfont\bfseries MCP}\\[2pt]Plug for apps\\[2pt]\textcolor{muted}{tool list;\\can be large}};
+  \node[ext,fill=theme!15] (m) at (2.75,0) {{\fontsize{11}{13}\selectfont\bfseries MCP}\\[2pt]Plug for apps\\[2pt]\textcolor{muted}{tool list;\\can be large}};
+  \node[ext,fill=theme!9] (s) at (5.5,0) {{\fontsize{11}{13}\selectfont\bfseries Skill}\\[2pt]Recipe + scripts\\[2pt]\textcolor{muted}{blurb only;\\body when used}};
   \node[ext,fill=theme!4] (c) at (8.25,0) {{\fontsize{11}{13}\selectfont\bfseries CLI}\\[2pt]Command to run\\[2pt]\textcolor{muted}{only its\\output}};
   \node[ext,fill=white] (h) at (11.0,0) {{\fontsize{11}{13}\selectfont\bfseries Hook}\\[2pt]Hard gate\\[2pt]\textcolor{muted}{runs outside\\the model}};
   % context-cost axis
@@ -864,7 +914,7 @@ Pick the leaderboard that matches your workload:
   \node[anchor=north west,font=\sffamily\fontsize{9}{11}\selectfont,text=muted] at (-1.3,-1.35) {always in context};
   \node[anchor=north east,font=\sffamily\fontsize{9}{11}\selectfont,text=muted] at (12.3,-1.35) {never in context};
   % plugin bracket
-  \draw[draw=theme,line width=1.1pt] ([yshift=4pt]s.north west) -- ++(0,0.22) -| ([yshift=4pt]h.north east);
+  \draw[draw=theme,line width=1.1pt] ([yshift=4pt]m.north west) -- ++(0,0.22) -| ([yshift=4pt]h.north east);
   \node[anchor=south,font=\sffamily\fontsize{9.5}{11}\selectfont,text=ink] at (6.875,1.23) {\textbf{Plugin} = a box of these, one-click install \textcolor{muted}{(DSH: can also swap app parts)}};
 \end{tikzpicture}
 }%
@@ -872,16 +922,12 @@ Pick the leaderboard that matches your workload:
 
 \footnotesize
 
-- **Before installing**: is it a recipe, a tool, a gate, or a box?
+- **Before installing**: recipe, tool, gate, or box? Skim third-party files first
 - **Know the skill you want?** Call it by name: `/prove-it`
 - **Same throwaway script again?** Save it as a small CLI
 - **Prune every 1--2 weeks**: Claude Code `/doctor`; Codex \& DSH `checkup`
 
 \normalsize
-
-\begin{flushright}
-\tiny\textcolor{muted}{\texttt{checkup} (nagi-studio/skills): read-only scan of the last 30 days; you confirm, and it disables reversibly}
-\end{flushright}
 
 ## Limitations of agents
 
@@ -889,11 +935,11 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Failure | What it looks like | Your move |
-| :------------------ | :--------------------------------------------- | :---------------------------- |
+| :------------------- | :-------------------------------------------- | :--------------------------- |
 | **Hallucination** | Invents APIs, flags, files, citations | Check docs; run it |
-| **Fake "done"** | Says tests pass without running them | Demand evidence |
-| **Sycophancy** | *"You're absolutely right!"*, but no real fix | Ask for proof |
-| **Vibe slop** | Dead code, duplicate helpers, bloat | Small diffs; review each |
+| **Fake "done"** | Says "tests pass" without running | Demand evidence |
+| **Sycophancy** | *"You're right!"*, with no real fix | Ask for proof |
+| **Vibe slop** | Dead code, duplicate helpers, bloat | Small diffs; review |
 | **AI-isms** | *"It's not X, it's Y"*; stiff prose | Rewrite it yourself |
 
 \normalsize
@@ -904,7 +950,7 @@ Pick the leaderboard that matches your workload:
 \small
 
 - Agents don't know your domain: tell them, then review every diff
-- Never become a copy-paste relay between the assignment and the agent
+- Don't become a copy-paste relay between your task and the agent
 
 \normalsize
 
@@ -1009,8 +1055,8 @@ Pick the leaderboard that matches your workload:
 
 1. **Agent = model + harness + tools**, running a reason $\to$ act $\to$ observe loop
 2. **Context is the agent's only memory**: keep it small and clean; put lasting rules in `AGENTS.md`
-3. **Pick models by your workload**, and **cost per task**, not one leaderboard; medium effort by default
-4. **Give specific tasks, demand evidence**: tests & screenshots, not "done"
+3. **Pick models by your workload**, and **cost per task**, not one leaderboard; medium/high effort by default
+4. **Give specific tasks, demand evidence**: tests & screenshots, not "done"; reset after 2--3 failed tries
 5. **Commit before, review after**: Git is your undo button, and you own the result
 
 \normalsize
@@ -1064,3 +1110,7 @@ Pick the leaderboard that matches your workload:
 \huge
 
 **Thank you!**
+
+\vspace{10pt}
+\normalsize
+\textcolor{muted}{Questions? Then let's jump into the hands-on practice.}
