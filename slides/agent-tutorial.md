@@ -8,7 +8,7 @@ author:
 theme:
   - Copenhagen
 date:
-  - November 2026
+  - December 2026
 colorlinks: true
 linkcolor: .
 urlcolor: blue
@@ -22,6 +22,7 @@ header-includes: |
   \setCJKsansfont{PingFang SC}
   \setCJKmainfont{PingFang SC}
   \setCJKmonofont{PingFang SC}
+  \xeCJKDeclareCharClass{Default}{"2018, "2019, "201C, "201D, "00B7, "2014, "2013}
   \usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.symbols}
   \setbeamertemplate{headline}{}
   \definecolor{ink}{HTML}{000000}
@@ -36,6 +37,7 @@ header-includes: |
   \lstset{basicstyle=\ttfamily,frame=single,frameround=tttt,columns=fullflexible,keepspaces=true,backgroundcolor=\color{workfill}}
   \captionsetup[figure]{labelformat=empty}
   \fvset{breaklines=true,breakanywhere=true}
+  \newcommand{\tbadge}[1]{\raisebox{0.5pt}{\setlength{\fboxsep}{1.3pt}\colorbox{theme}{\textcolor{white}{\sffamily\bfseries\fontsize{7}{7}\selectfont #1}}}}
 ---
 
 ## Contents
@@ -56,22 +58,22 @@ header-includes: |
   capt/.style={font=\sffamily\fontsize{11}{13}\selectfont,text=ink,align=center},
   flow/.style={draw=muted!85,line width=1.2pt,-{Stealth[length=2.4mm,width=1.8mm]}},
   tflow/.style={draw=theme,line width=1.3pt,-{Stealth[length=2.4mm,width=1.8mm]}}]
-  \useasboundingbox (-0.45,-1.6) rectangle (13.15,1.5);
+  \useasboundingbox (-0.45,-1.65) rectangle (13.15,1.55);
   % chatbot panel
-  \draw[draw=muted!40,line width=0.8pt,rounded corners=5pt] (-0.4,-1.55) rectangle (5.6,1.45);
-  \node[who] (u1) at (0.85,0) {You};
-  \node[bot] (c1) at (4.25,0) {Chatbot};
+  \draw[draw=muted!40,line width=0.8pt,rounded corners=5pt] (-0.4,-1.60) rectangle (5.6,1.50);
+  \node[who] (u1) at (0.85,0.16) {You};
+  \node[bot] (c1) at (4.25,0.16) {Chatbot};
   \draw[flow] (u1.north east) to[bend left=28] node[above,lbl] {question, errors} (c1.north west);
   \draw[flow] (c1.south west) to[bend left=28] node[below,lbl] {code to copy} (u1.south east);
-  \node[capt] at (2.6,-1.25) {\textbf{You} are the loop};
+  \node[capt] at (2.6,-1.28) {\textbf{You} are the loop};
   % agent panel
-  \draw[draw=theme!45,line width=0.8pt,rounded corners=5pt] (6.2,-1.55) rectangle (13.1,1.45);
-  \node[who] (u2) at (7.25,0) {You};
-  \node[agt] (a2) at (9.85,0) {Agent};
+  \draw[draw=theme!45,line width=0.8pt,rounded corners=5pt] (6.2,-1.60) rectangle (13.1,1.50);
+  \node[who] (u2) at (7.25,0.16) {You};
+  \node[agt] (a2) at (9.85,0.16) {Agent};
   \draw[flow] (u2.north east) to[bend left=28] node[above,lbl] {goal} (a2.north west);
   \draw[flow] (a2.south west) to[bend left=28] node[below,lbl] {result} (u2.south east);
   \draw[tflow] (a2.north east) to[out=40,in=-40,looseness=6] node[right,lbl,text=theme,align=left,xshift=-2pt] {edit\\run\\fix} (a2.south east);
-  \node[capt] at (9.65,-1.25) {\textbf{It} runs the loop; you review};
+  \node[capt] at (9.65,-1.28) {\textbf{It} runs the loop; you review};
 \end{tikzpicture}
 }%
 \end{center}
@@ -117,8 +119,8 @@ header-includes: |
 
 <!--prettier-ignore-->
 | Part | What it does | Examples |
-| :-------- | :---------------------------------------------- | :------------------------------------ |
-| **Model** | Reads context; writes text or a tool call | Claude, GPT, DeepSeek |
+| :----------- | :------------------------------------------ | :---------------------------------- |
+| **Model** | Reads context; outputs text or a tool call | Claude, GPT, DeepSeek |
 | **Harness** | Builds context, runs tools, loops | Claude Code, Codex, DSH |
 | **Tools** | Functions offered to the model | Files, shell, Git, web search |
 
@@ -228,7 +230,7 @@ header-includes: |
 
 <!--prettier-ignore-->
 | Kind | What it is | When to use |
-| :---------- | :------------------------------------------------------ | :------------------------------ |
+| :------------- | :------------------------------------------------ | :------------------------------ |
 | **Built-in** | Files, shell, Git | Day one: all you need |
 | **CLI** | Command-line programs: `gh`, `ffmpeg` | Lighter than MCP |
 | **MCP** | A USB-like plug for outside apps | When no CLI exists |
@@ -332,9 +334,9 @@ Personal blog: Astro + AstroPaper
 
 ## Rules
 - Run npm run build before "done"
-- Ask me after each feature; commit
-- No big change without a commit
-- Never edit dist/ or node_modules/
+- One feature per commit; never push
+- Keep new posts as draft: true
+- Don't reformat untouched files
 ```
 
 \normalsize
@@ -343,10 +345,10 @@ Personal blog: Astro + AstroPaper
 \footnotesize
 
 - Named exactly `AGENTS.md`, in the repo root; added to **every request**
-- **Start with 2--3 lines**: where to look, and lines not to cross
-- **Skip** what the agent can read itself: start scripts, folder layout; details go in `docs/`
+- **Start small**: pointers, checks & non-obvious traps; grow from real mistakes
+- **Skip** what the agent can see itself (folder layout, basic scripts); details go in `docs/`
 - **A reminder, not a memory**: buried in a long session, it gets ignored; repeated mistakes need a **test**
-- DSH reads `AGENTS.md` and `CLAUDE.md`; Claude Code reads `CLAUDE.md`
+- DSH, Codex & Claude Code all read `AGENTS.md`; Claude Code prefers `CLAUDE.md` if both exist
 :::
 ::::::::::::::
 
@@ -397,7 +399,7 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Use case | Benchmark | Measures |
-| :---------------------- | :------------------------------------ | :------------------------- |
+| :----------------------- | :---------------------------------- | :---------------------------------- |
 | **Coding & terminal** | [Terminal-Bench 4.1](https://www.tbench.ai/?version=4.1) | Multi-step terminal tasks |
 | **Scientific research** | [Terminal-Bench-Science](https://www.vals.ai/benchmarks/terminal-bench-science) | Real lab workflows |
 | **CS & AI research** | [FrontierCS 2](https://github.com/FrontierCS/FrontierCS-2) | Beating papers' own code |
@@ -409,9 +411,9 @@ Pick the leaderboard that matches your workload:
 ## Selecting a model: Reading benchmarks wisely
 
 \begin{center}
-\includegraphics[width=\textwidth]{slides/assets/agent-tutorial/aa-intelligence-index-2026-11-13.png}
+\includegraphics[width=\textwidth]{slides/assets/agent-tutorial/aa-intelligence-index-2026-12-04.png}
 
-{\tiny AA Intelligence Index v5.0.1, 13 Nov 2026 (checkered = no public API); rankings shift every few weeks\par}
+{\tiny AA Intelligence Index v5.0.2, 4 Dec 2026\par}
 \end{center}
 
 \vspace{-4pt}
@@ -423,20 +425,20 @@ Pick the leaderboard that matches your workload:
 
 \normalsize
 
-## Reasoning effort
+## Cost vs. intelligence & reasoning effort
 
 \begin{center}
-\includegraphics[width=\textwidth]{slides/assets/agent-tutorial/aa-intelligence-vs-cost-2026-11-13.png}
+\includegraphics[width=\textwidth]{slides/assets/agent-tutorial/aa-intelligence-vs-cost-2026-12-04.png}
 
-{\tiny AA Intelligence Index v5.0.1 vs. cost to run the full index (USD, log scale), 13 Nov 2026\par}
+{\tiny AA Intelligence Index v5.0.2 vs. cost per task, 4 Dec 2026\par}
 \end{center}
 
 \vspace{-4pt}
 \footnotesize
 
+- **Diminishing returns**: ~25× cost (\$1 $\to$ \$25/task) adds only 8 points
 - **Reasoning effort**: more thinking means more tokens, latency & cost
-- **Diminishing returns**: ~20× the cost buys only ~10 more points
-- **Same model**: Opus 5.5 scores 35 (low) vs. 58 (max) at ~10× the cost
+- **Same model**: Opus 5.5 scores 35 (low) vs. 59 (max) at ~10× the cost
 - **TIP:** Default to medium/high; save max for hard, long-horizon tasks
 
 \normalsize
@@ -559,7 +561,7 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Criterion | Prefer | Watch out for |
-| :-------- | :------------------------------------------- | :------------------------------- |
+| :----------------- | :------------------------------------- | :---------------------------------- |
 | **Transparency** | Shows every command, edit & error | Hidden commands & edits |
 | **Model fit** | The model's native harness | Mismatched tool-call formats |
 | **Scope** | **File, Shell & Git** first | Token-hungry prompts |
@@ -643,39 +645,41 @@ Pick the leaderboard that matches your workload:
 \begin{center}
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,
-  head/.style={anchor=south west,inner sep=1pt,font=\sffamily\bfseries\fontsize{11}{13}\selectfont},
-  num/.style={circle,fill=theme,text=white,inner sep=0pt,minimum size=0.38cm,font=\sffamily\bfseries\fontsize{8}{8}\selectfont}]
-  \node[draw=muted!50,line width=1.1pt,rounded corners=3pt,text width=3.0cm,minimum height=3.3cm,align=center,font=\sffamily\fontsize{11}{14}\selectfont,text=muted] (v) at (0,0) {``Make my website better.''\\[10pt]{\fontsize{9}{11}\selectfont No goal, no files,\\no way to check}};
+  head/.style={anchor=south west,inner sep=1pt,font=\sffamily\bfseries\fontsize{10.5}{12}\selectfont}]
+  \node[draw=muted!55,fill=muted!4,line width=1.1pt,rounded corners=3pt,text width=3.1cm,inner sep=8pt,minimum height=2.65cm,align=center,font=\sffamily\fontsize{10.5}{13.5}\selectfont,text=muted,anchor=west] (v) at (0,0) {``Make my\\website better.''\\[7pt]{\fontsize{8.5}{10.5}\selectfont No goal, no files,\\no way to check}};
   \node[head,text=muted] at ([yshift=3pt]v.north west) {Vague};
-  \node[draw=theme,fill=workfill,line width=1.2pt,rounded corners=3pt,text width=7.9cm,minimum height=3.3cm,align=left,font=\sffamily\fontsize{12}{16}\selectfont,text=ink,anchor=west,execute at begin node={\hyphenpenalty=10000\relax}] (sp) at (2.2,0) {``Add a Projects section\textsuperscript{\textcolor{theme}{\textbf{1}}} to \texttt{src/pages/about.md} listing my three GitHub repos\textsuperscript{\textcolor{theme}{\textbf{2}}}. Match the existing style; don't touch other pages\textsuperscript{\textcolor{theme}{\textbf{3}}}. Run \texttt{npm run build}, fix any \mbox{errors}, and show me the output\textsuperscript{\textcolor{theme}{\textbf{4}}}.''};
+
+  \node[draw=theme,fill=workfill,line width=1.2pt,rounded corners=3pt,text width=9.6cm,inner sep=8pt,minimum height=2.65cm,align=left,font=\sffamily\fontsize{10.5}{14.5}\selectfont,text=ink,anchor=west,right=0.55cm of v,execute at begin node={\hyphenpenalty=10000\relax}] (sp) {``Add a Projects section \tbadge{1} to \texttt{src/pages/about.md} listing my three GitHub repos \tbadge{2}. Match the existing style; don't touch other pages \tbadge{3}. Run \texttt{\mbox{npm run build}}, fix any errors, and show me the output \tbadge{4}.''};
   \node[head,text=theme] at ([yshift=3pt]sp.north west) {Specific};
-  \node[anchor=north west,inner sep=1pt,font=\sffamily\fontsize{9.5}{11}\selectfont,text=ink] at ([yshift=-6pt]sp.south west) {\textcolor{theme}{\textbf{1}} Goal \quad \textcolor{theme}{\textbf{2}} Context \quad \textcolor{theme}{\textbf{3}} Constraints \quad \textcolor{theme}{\textbf{4}} How to verify \quad\textcolor{muted}{(every task needs all four)}};
+  \node[anchor=south east,inner sep=1pt,font=\sffamily\fontsize{8.5}{10}\selectfont,text=muted] at ([yshift=3pt]sp.north east) {every task needs all four};
+
+  \node[anchor=north west,inner sep=1pt,font=\sffamily\fontsize{9}{11}\selectfont,text=ink] at ([yshift=-6pt]sp.south west) {\tbadge{1}\ Goal \qquad \tbadge{2}\ Context \qquad \tbadge{3}\ Constraints \qquad \tbadge{4}\ How to verify};
 \end{tikzpicture}
 }%
 \end{center}
 
-\vspace{2pt}
+\vspace{4pt}
 \footnotesize
 
-- **Not sure what you want yet?** Ask it to *grill you*: it asks questions until the plan is clear
+- **Not sure what you want yet?** Ask it to *grill you* until the plan is clear
 - **Bigger change?** Ask for a **plan first** and approve it before any edits
 
-\begin{figure}[htbp]
-\centering
-\resizebox{0.92\textwidth}{!}{%
+\vspace{6pt}
+\begin{center}
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,
-  st/.style={draw=theme,fill=workfill,line width=1.2pt,rounded corners=3pt,minimum width=2.5cm,minimum height=0.8cm,align=center,font=\sffamily\fontsize{10}{12}\selectfont,text=ink},
+  st/.style={draw=theme,fill=workfill,line width=1.2pt,rounded corners=3pt,minimum width=2.45cm,minimum height=0.95cm,align=center,font=\sffamily\fontsize{10}{12}\selectfont,text=ink},
   flow/.style={draw=muted!85,line width=1.2pt,-{Stealth[length=2.2mm,width=1.7mm]}}]
   \node[st] (a) at (0,0) {\textbf{Plan}};
-  \node[st] (b) at (3.2,0) {\textbf{Implement}};
-  \node[st] (c) at (6.4,0) {\textbf{Prove it}\\[-2pt]{\fontsize{8}{9}\selectfont tests + screenshot}};
-  \node[st] (d) at (9.6,0) {\textbf{Review diff}};
-  \node[st,fill=theme!18] (e) at (12.8,0) {\textbf{Commit}};
+  \node[st] (b) at (3.15,0) {\textbf{Implement}};
+  \node[st] (c) at (6.3,0) {\textbf{Prove it}\\[-1pt]{\fontsize{8}{9.5}\selectfont tests + screenshot}};
+  \node[st] (d) at (9.45,0) {\textbf{Review diff}};
+  \node[st,fill=theme!18] (e) at (12.6,0) {\textbf{Commit}};
   \draw[flow] (a) -- (b); \draw[flow] (b) -- (c); \draw[flow] (c) -- (d); \draw[flow] (d) -- (e);
-  \draw[flow] (c.south) -- ++(0,-0.4) -| node[pos=0.25,below,font=\ttfamily\fontsize{8}{10}\selectfont,text=muted] {fails? fix \& retry} (b.south);
+  \draw[flow] (c.south) -- ++(0,-0.42) -| node[pos=0.25,below,yshift=-1pt,font=\ttfamily\fontsize{8}{10}\selectfont,text=muted] {fails? fix \& retry} (b.south);
 \end{tikzpicture}
 }%
-\end{figure}
+\end{center}
 
 \normalsize
 
@@ -721,6 +725,7 @@ Pick the leaderboard that matches your workload:
 
 \scriptsize
 **Check the check**: put the bug back; it must fail.
+
 \normalsize
 :::
 ::::::::::::::
@@ -819,10 +824,10 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Move | Target | Do this |
-| :------------ | :-------------------------------- | :-------------------------------------- |
+| :----------- | :-------------------------------- | :-------------------------------------------- |
 | **Clean** | Dead code, stale drafts | Delete; one place per rule |
-| **Delegate** | Reading 30 files or 50 pages | Sub-agent returns one page |
-| **Cap files** | 3,000-line files | Commit hook: max 5k tokens (~20 KB) |
+| **Delegate** | Reading 30 files or 50 pages | Subagent returns one page |
+| **Cap files** | 3,000-line files | Commit hook: max 5k tokens (~20\ KB) |
 | **Slim** | `AGENTS.md`, MCPs, skills | Under 100 lines; enable per project |
 | **Reset** | Long chats | `/compact` or `/clear`; read `git log` |
 
@@ -884,7 +889,7 @@ Pick the leaderboard that matches your workload:
 
 <!--prettier-ignore-->
 | Failure | What it looks like | Your move |
-| :------------------ | :------------------------------------------------ | :------------------------- |
+| :------------------ | :--------------------------------------------- | :---------------------------- |
 | **Hallucination** | Invents APIs, flags, files, citations | Check docs; run it |
 | **Fake "done"** | Says tests pass without running them | Demand evidence |
 | **Sycophancy** | *"You're absolutely right!"*, but no real fix | Ask for proof |
@@ -931,31 +936,70 @@ Pick the leaderboard that matches your workload:
 \begin{center}
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,
-  chev/.style={draw=theme,line width=1.1pt,fill=workfill,minimum height=1.0cm,minimum width=2.55cm,signal,signal to=east,signal from=west,font=\ttfamily\bfseries\fontsize{11}{13}\selectfont,text=ink},
-  chev0/.style={chev,signal from=nowhere},
-  desc/.style={anchor=north,text width=2.45cm,align=center,font=\sffamily\fontsize{9}{11}\selectfont,text=ink,execute at begin node={\hyphenpenalty=10000\relax}}]
-  \node[chev0] (g) at (0,0) {grill};
-  \node[chev] (a) at (2.65,0) {architect};
-  \node[chev] (p) at (5.3,0) {prove-it};
-  \node[chev] (d) at (7.95,0) {de-slop};
-  \node[chev] (t) at (10.6,0) {tidy};
-  \node[chev] (k) at (13.25,0) {checkup};
-  \node[desc] at ([yshift=-5pt]g.south) {Questions you until the plan is clear};
-  \node[desc] at ([yshift=-5pt]a.south) {Compares \mbox{2--3} stacks you can maintain};
-  \node[desc] at ([yshift=-5pt]p.south) {Tests + screenshots instead of ``done''};
-  \node[desc] at ([yshift=-5pt]d.south) {Cuts UI back against a checklist};
-  \node[desc] at ([yshift=-5pt]t.south) {Finds duplicate rules, dead code \& oversized files};
-  \node[desc] at ([yshift=-5pt]k.south) {Flags unused skills, MCPs \& plugins};
+  lbl/.style={anchor=base,font=\ttfamily\bfseries\fontsize{10.5}{12}\selectfont,text=ink},
+  desc/.style={anchor=north,text width=2.12cm,align=center,font=\sffamily\fontsize{8.5}{10.5}\selectfont,text=ink,execute at begin node={\hyphenpenalty=10000\relax}},
+  phase/.style={anchor=south,font=\sffamily\bfseries\fontsize{9}{10.5}\selectfont,text=theme}]
+  % Phase headers over the three pairs (flat top edges: [0.05,4.48], [4.73,9.16], [9.41,13.84])
+  \draw[draw=theme!45,line width=1.1pt] (0.05,1.15) -- (4.48,1.15);
+  \node[phase] at (2.265,1.20) {1. Plan};
+  \draw[draw=theme!65,line width=1.1pt] (4.73,1.15) -- (9.16,1.15);
+  \node[phase] at (6.945,1.20) {2. Verify \& polish};
+  \draw[draw=theme,line width=1.1pt] (9.41,1.15) -- (13.84,1.15);
+  \node[phase] at (11.625,1.20) {3. Maintain};
+
+  % 6 identical-width chevrons (w=2.18, dx=2.34, tip=0.30, h=0.92, uniform gap=0.16)
+  % 0: grill (flat left edge)
+  \draw[draw=theme,line width=1.1pt,fill=theme!6]
+    (0,0) -- (2.18,0) -- (2.48,0.46) -- (2.18,0.92) -- (0,0.92) -- cycle;
+  \node[lbl] at (1.16,0.34) {grill};
+  \node[desc] at (1.16,-0.16) {Questions you until the plan is clear};
+
+  % 1: architect
+  \draw[draw=theme,line width=1.1pt,fill=theme!6]
+    (2.34,0) -- (4.52,0) -- (4.82,0.46) -- (4.52,0.92) -- (2.34,0.92) -- (2.64,0.46) -- cycle;
+  \node[lbl] at (3.58,0.34) {architect};
+  \node[desc] at (3.58,-0.16) {Compares \mbox{2--3} stacks you can maintain};
+
+  % 2: prove-it
+  \draw[draw=theme,line width=1.1pt,fill=theme!12]
+    (4.68,0) -- (6.86,0) -- (7.16,0.46) -- (6.86,0.92) -- (4.68,0.92) -- (4.98,0.46) -- cycle;
+  \node[lbl] at (5.92,0.34) {prove-it};
+  \node[desc] at (5.92,-0.16) {Tests \&\\screenshots,\\not ``done''};
+
+  % 3: de-slop
+  \draw[draw=theme,line width=1.1pt,fill=theme!12]
+    (7.02,0) -- (9.20,0) -- (9.50,0.46) -- (9.20,0.92) -- (7.02,0.92) -- (7.32,0.46) -- cycle;
+  \node[lbl] at (8.26,0.34) {de-slop};
+  \node[desc] at (8.26,-0.16) {Cuts UI back against a checklist};
+
+  % 4: tidy
+  \draw[draw=theme,line width=1.1pt,fill=theme!19]
+    (9.36,0) -- (11.54,0) -- (11.84,0.46) -- (11.54,0.92) -- (9.36,0.92) -- (9.66,0.46) -- cycle;
+  \node[lbl] at (10.60,0.34) {tidy};
+  \node[desc] at (10.60,-0.16) {Finds duplicate rules, dead code \& bloat};
+
+  % 5: checkup
+  \draw[draw=theme,line width=1.1pt,fill=theme!19]
+    (11.70,0) -- (13.88,0) -- (14.18,0.46) -- (13.88,0.92) -- (11.70,0.92) -- (12.00,0.46) -- cycle;
+  \node[lbl] at (12.94,0.34) {checkup};
+  \node[desc] at (12.94,-0.16) {Flags unused skills, MCPs \& plugins};
 \end{tikzpicture}
 }%
 \end{center}
 
-\vspace{4pt}
-\small
+\vspace{8pt}
+\footnotesize
 
 - Written for beginners, each with a Bilibili episode explaining **why**
-- **The habit matters more than the install**: once it sticks, you'll ask any agent for the same
-- **Try it**: tell your agent *"Install the skills from https://github.com/nagi-studio/skills"*
+- **The habit beats the install**: once it sticks, any agent can do the same
+
+\vspace{6pt}
+\begin{center}
+\begin{tikzpicture}
+\node[draw=theme,fill=workfill,line width=1pt,rounded corners=3pt,inner xsep=9pt,inner ysep=6pt,text width=\dimexpr\textwidth-20pt\relax,align=center,font=\sffamily\scriptsize,text=ink] {%
+  \textbf{\textcolor{theme}{Try it:}}\ \ Tell your agent ``Install the skills from \href{https://github.com/nagi-studio/skills}{\texttt{https://github.com/nagi-studio/skills}}''};
+\end{tikzpicture}
+\end{center}
 
 \normalsize
 
@@ -966,7 +1010,7 @@ Pick the leaderboard that matches your workload:
 1. **Agent = model + harness + tools**, running a reason $\to$ act $\to$ observe loop
 2. **Context is the agent's only memory**: keep it small and clean; put lasting rules in `AGENTS.md`
 3. **Pick models by your workload**, and **cost per task**, not one leaderboard; medium effort by default
-4. **Give specific tasks, demand evidence**: tests and screenshots, not "done"
+4. **Give specific tasks, demand evidence**: tests & screenshots, not "done"
 5. **Commit before, review after**: Git is your undo button, and you own the result
 
 \normalsize
@@ -975,11 +1019,11 @@ Pick the leaderboard that matches your workload:
 
 ## References: Concepts & models
 
-\small
+\footnotesize
 
 <!--prettier-ignore-->
 | Topic | Resource |
-| :---------------------- | :------------------------------------------------- |
+| :--------------------- | :--------------------------------------------------- |
 | **Agent Guide** | [Xflops HPC Start Guide — AI Agent](https://xflops.sjtu.edu.cn/hpc-start-guide/primer/ai-agent/) |
 | **Agent Tutorial** | Zenan Wu. `agent-tutorial.pdf` (Xflops). |
 | **Video Resources** | [Bilibili Video Series](https://space.bilibili.com/312249633/lists/8719249?type=season) |
@@ -998,11 +1042,11 @@ Pick the leaderboard that matches your workload:
 
 ## References: Tools & infrastructure
 
-\small
+\footnotesize
 
 <!--prettier-ignore-->
 | Topic | Resource |
-| :--------------- | :------------------------------------------------------- |
+| :------------------ | :------------------------------------------------------ |
 | **DeepSeek Harness** | [Desktop Download](https://www.deepseek.com/en/harness) · [GitHub Repository](https://github.com/deepseek-ai/deepseek-harness) · [Docs](https://deepseek-harness.github.io/deepseek-harness/) · [Safety Notice](https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md) |
 | **AstroPaper** | [Template Repository](https://github.com/satnaing/astro-paper) · [Live Demo](https://astro-paper.pages.dev/) |
 | **Deploy** | [Astro Deploy Guide](https://docs.astro.build/en/guides/deploy/) · [GitHub Pages](https://pages.github.com/) · [Cloudflare Pages](https://pages.cloudflare.com/) |

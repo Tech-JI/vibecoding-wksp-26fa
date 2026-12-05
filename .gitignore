@@ -7,8 +7,8 @@
 /output/
 
 # Original chart captures; presentation copies live under slides/assets/
-/Artificial Analysis Intelligence Index (13 Nov '26).png
-/Intelligence Index vs- Cost to Run Artificial Analysis Intelligence Index (13 Nov '26).png
+/Artificial Analysis Intelligence Index *.png
+/Intelligence Index vs-*.png
 
 # macOS metadata and local environment/cache files
 .DS_Store
